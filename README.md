@@ -1,51 +1,78 @@
-# Lantern Hollow: MonoGame starter (Windows, DesktopGL)
+# Canal Keeper
 
-The starting point for the class "Vibe Coding a 2D Game with an AI Agent" (MonoGame edition).
-It is an empty game window with one passing test. During the class the agent builds the game around it.
-This copy is for **Windows** and uses the **DesktopGL** (OpenGL) platform.
+Top-down grid puzzle game for Windows PC, built with C# and MonoGame (DesktopGL), .NET 10.
 
-## Instructions
+## Project origin
 
-1. Install the **.NET 10 SDK**: https://dotnet.microsoft.com/download/dotnet/10.0
-2. Get the project: `git clone <URL of this repo>` (or download the ZIP and unzip it).
-3. Open a terminal **in the project folder** (the one that contains `LanternHollow.sln`) and run:
+This repository was originally "Lantern Hollow" (a 2D platformer prototype). It has been adapted
+for **Canal Keeper**, a Level 1 vertical slice of a canal-watering puzzle game. The existing
+project structure was preserved where practical; no files were deleted or replaced to fit a
+preferred template.
 
-```
+## Specification sources
+
+- **Instructions.pdf** — working direction, constraints, controls, quality criteria.
+- **Sources.pdf** — project brief (A), reference evidence (B), design notes including draft
+  layouts and abstract checks (C). Level 1 layout is specified in Sources C.3.
+
+## Build and run
+
+```bash
+# Build (warnings are errors)
 dotnet build -warnaserror
-dotnet test
+
+# Run the game (Windows, DesktopGL)
 dotnet run --project Platforms/DesktopGL
+
+# Run automated tests
+dotnet test
 ```
 
-You should see `Build succeeded`, then `Passed! ... Passed: 1`, then a blue window.
-Press Esc to close the window.
+## Controls
 
-The first build downloads many packages and builds the Content Builder, so it is slow.
-Do it at home, not in class.
+| Key | Action |
+|-----|--------|
+| Arrow keys / WASD | Move one orthogonal cell (keeper walks only on path cells; blocked move changes facing only) |
+| E | Rotate the movable channel directly ahead by 90° clockwise |
+| Z | Undo the latest movement, turn or interaction |
+| R | Reset the level |
+| Escape | Exit the game |
 
-> Always run `dotnet build` once for the **whole solution** before running a single platform.
-> The Content Builder needs that first solution-wide restore.
+## Project structure
 
-## What is in the project
+```
+Source/
+  Game1.cs      Game loop, input handling, drawing
+  Tuning.cs     All game numbers (pixels and seconds, Y points down)
+  Tile.cs       Tile types, ports, orientation, water/leak state
+  Grid.cs       10×8 grid, Level 1 layout, tile access
+  Water.cs      Flood-fill connectivity, leak detection, bed-supplied check
+  Keeper.cs     Keeper position, facing, movement, action history
+  Level1.cs     Game state controller, win condition, undo/reset
+Tests/
+  Level1Tests.cs xUnit tests for water propagation, leaks, undo, reset
+Content/Assets/  Raw art and sound (registered in Content/Builder/Builder.cs)
+Platforms/DesktopGL/ Entry point only (no game logic)
+```
 
-| Path | What it is |
-|---|---|
-| `Source/Game1.cs` | The game loop: Update runs the rules, Draw only paints. Empty for now. |
-| `Source/Tuning.cs` | All game numbers (MoveSpeed 220, Gravity 1800, JumpSpeed 588). |
-| `Tests/SmokeTests.cs` | One test: proves the test project runs and sees `Tuning`. |
-| `Platforms/DesktopGL/` | The entry point for Windows. No game logic here. |
-| `Content/` | The Content Builder project. Raw art goes in `Content/Assets/`; each file is registered in `Content/Builder/Builder.cs`. Empty for now. |
-| `Resources/` | Icon and the game's name (`Identity.props`). |
-| `AGENTS.md` | The map the agent reads at the start of every task. You add one rule in Ex 2. |
-| `LanternHollow.sln` | The solution. Lets `dotnet build` and `dotnet test` work from the project folder. |
+## Placeholders
 
-## Troubleshooting
+All visuals are simple geometric placeholders (coloured squares, port markers, text labels).
+Tile states are communicated by colour **and** shape/symbol/text — never by colour alone.
+No finished art or audio is used. No content pipeline assets are registered for this slice.
 
-| Symptom | Fix |
-|---|---|
-| `dotnet` is not recognised | Install the .NET 10 SDK, then open a new terminal. |
-| `MSB1003: specify a project or solution file` | You are not in the project folder (the one with `LanternHollow.sln`). |
-| Restore or package errors | Check your network, then run `dotnet build` again. |
-| Content build error on a clean clone | Run `dotnet build` for the whole solution again; the first run restores the Content Builder. |
-| A test fails right after you cloned | Ask in class. The starter should always pass. |
+## Starting point
+
+The game begins on Level 1 only. The grid is a fixed 10×8 overhead view on a 1920×1080 logical
+canvas. The Level 1 draft layout (source, outlet, elbow orientation, bed inlet, keeper position
+and facing) follows Sources C.3. Complete Level 1 by supplying the bed with water and eliminating
+all leaks.
+
+## Constraints
+
+- C#, MonoGame 3.8, DesktopGL (Windows), .NET 10
+- No menus, no save system, no multiplayer
+- No later-level content beyond this Level 1 slice
+- UK English in documentation and comments
 
 
